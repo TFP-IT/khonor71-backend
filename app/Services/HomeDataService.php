@@ -199,6 +199,7 @@ class HomeDataService
 
         // Increment reader_hit with a raw query so updated_at (used for sitemap lastmod) is not touched.
         NewsMst::whereKey($newsDetail->id)->toBase()->increment('reader_hit');
+        \App\Support\NewsViewRecorder::record($newsDetail->id);
 
         $approvedCommentsCount = NewsComment::where('news_mst_id', $currentNewsId)->where('is_approved', 1)->count();
         $comments = NewsComment::with([
@@ -255,6 +256,7 @@ class HomeDataService
 
         // Increment reader_hit
         $newsDetail->increment('reader_hit');
+        \App\Support\NewsViewRecorder::record($newsDetail->id);
 
         $approvedCommentsCount = NewsComment::where('news_mst_id', $currentNewsId)->where('is_approved', 1)->count();
         $comments = NewsComment::with([

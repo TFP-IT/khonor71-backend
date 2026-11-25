@@ -6,107 +6,134 @@
 
 @section('content')
     @include('backend.layouts.common.message')
-    <div class="card mb-4">
-        <div class="card-header">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <h6 class="fs-17 fw-semi-bold mb-0">{{ localize_uc('add_new_post') }}</h6>
+
+    <div class="k-news-shell">
+        <header class="k-news-topbar">
+            <div class="k-news-topbar-main">
+                <nav aria-label="Breadcrumb" class="k-news-breadcrumb">
+                    <a href="{{ route('news.index') }}" class="k-back-link">
+                        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                        <span>{{ localize_uc('post_list') }}</span>
+                    </a>
+                    <span class="k-sep" aria-hidden="true">/</span>
+                    <span class="k-crumb-current">{{ localize_uc('add_new_post') }}</span>
+                </nav>
+                <div class="k-news-title-row">
+                    <h1 class="k-news-heading">{{ localize_uc('add_new_post') }}</h1>
+                    <span class="k-mode-pill k-mode-create">
+                        <i class="fas fa-pen-nib" aria-hidden="true"></i>
+                        <span>New Article</span>
+                    </span>
                 </div>
+                <p class="k-news-subtitle">
+                    Compose your story, attach a 16:9 cover image, verify SEO readiness, and choose immediate or scheduled publication.
+                </p>
             </div>
-        </div>
-        <div class="card-body">
-            <div class="table_customize">
-                <form action="{{ route('news.store') }}" class="needs-validation" data="showCallBackData" id="newsDetailsForm"
-                    novalidate="" method="POST" enctype="multipart/form-data">
-                    @csrf
 
-                    @include('news::form')
-
-                    <div class="row row ps-4 pe-4">
-                        <div class="col-md-12 mt-3 text-start">
-                            <button type="reset" class="btn btn-danger" title="{{ localize('reset') }}">
-                                <i class="fa fa-undo-alt"></i>
-                            </button>
-                            <button type="submit" class="btn btn-success">
-                                {{ localize('save') }}
-                            </button>
-                        </div>
-                    </div>
-                </form>
+            <div class="k-news-topbar-actions">
+                <a href="{{ route('news.index') }}" class="btn btn-light k-btn-ghost">
+                    <i class="fas fa-list me-1" aria-hidden="true"></i>
+                    <span>{{ localize_uc('post_list') }}</span>
+                </a>
+                <button type="reset" form="newsDetailsForm" class="btn btn-outline-danger k-btn-reset" title="{{ localize('reset') }}">
+                    <i class="fas fa-undo-alt me-1" aria-hidden="true"></i>
+                    <span>{{ localize('reset') }}</span>
+                </button>
+                <button type="submit" form="newsDetailsForm" class="btn btn-success k-btn-primary actionBtn" value="save">
+                    <i class="fas fa-check-circle me-1" aria-hidden="true"></i>
+                    <span>{{ localize('save') }}</span>
+                </button>
             </div>
-        </div>
+        </header>
 
+        <form action="{{ route('news.store') }}"
+              class="needs-validation"
+              data="showCallBackData"
+              id="newsDetailsForm"
+              aria-labelledby="news-form-heading"
+              novalidate=""
+              method="POST"
+              enctype="multipart/form-data"
+              data-default-language-id="{{ old('language_id', get_language_id()) }}">
+            @csrf
+
+            <span id="news-form-heading" class="visually-hidden">{{ localize_uc('add_new_post') }}</span>
+
+            @include('news::form')
+        </form>
     </div>
 
     <input type="hidden" id="image_up" value="{{ route('page.ckeditor_upload', ['_token' => csrf_token()]) }}">
 
     <x-common-modal modalId="report_modal" :modalTitle="localize('Reporter')" modalDialog="modal-md">
-        <form action="{{ route('news.storeReport') }}" method="post" class="needs-validation" data="showCallBackReportData"
-            novalidate="">
+        <form action="{{ route('news.storeReport') }}" method="post" class="needs-validation" data="showCallBackReportData" novalidate="">
             @csrf
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="row form-group">
-                        <div class="col-sm-12 col-md-12 col-xl-12">
-                            <label for="name" class="col-form-label fw-semibold">{{ localize_uc('name') }} <span
-                                    class="text-danger">*</span> </label>
-                            <input type="text" name="name" id="name"
-                                class="form-control @error('name') is-invalid @enderror"
-                                placeholder="{{ localize_uc('enter_reporter_name') }}" value="{{ old('name') }}" required>
-                            <div class="invalid-feedback error text-danger m-2">
-                                @error('name')
-                                    {{ $message }}
-                                @enderror
-                            </div>
-                        </div>
+            <div class="k-modal-fields">
+                <div class="form-group mb-3">
+                    <label for="reporter_modal_name" class="form-label fw-semibold">
+                        {{ localize_uc('name') }} <span class="text-danger" aria-hidden="true">*</span>
+                    </label>
+                    <input type="text"
+                           name="name"
+                           id="reporter_modal_name"
+                           class="form-control @error('name') is-invalid @enderror"
+                           placeholder="{{ localize_uc('enter_reporter_name') }}"
+                           value="{{ old('name') }}"
+                           required>
+                    <div class="invalid-feedback error text-danger mt-1">
+                        @error('name')
+                            {{ $message }}
+                        @enderror
                     </div>
                 </div>
-                <div class="col-md-12">
-                    <div class="row form-group">
-                        <div class="col-sm-12 col-md-12 col-xl-12">
-                            <label for="designation" class="col-form-label fw-semibold">{{ localize_uc('designation') }}
-                                <span class="text-danger">*</span> </label>
-                            <input type="text" name="designation" id="designation"
-                                class="form-control @error('designation') is-invalid @enderror"
-                                placeholder="{{ localize_uc('enter_designation') }}" value="{{ old('designation') }}"
-                                required>
-                            <div class="invalid-feedback error text-danger m-2">
-                                @error('designation')
-                                    {{ $message }}
-                                @enderror
-                            </div>
-                        </div>
+
+                <div class="form-group mb-3">
+                    <label for="reporter_modal_designation" class="form-label fw-semibold">
+                        {{ localize_uc('designation') }} <span class="text-danger" aria-hidden="true">*</span>
+                    </label>
+                    <input type="text"
+                           name="designation"
+                           id="reporter_modal_designation"
+                           class="form-control @error('designation') is-invalid @enderror"
+                           placeholder="{{ localize_uc('enter_designation') }}"
+                           value="{{ old('designation') }}"
+                           required>
+                    <div class="invalid-feedback error text-danger mt-1">
+                        @error('designation')
+                            {{ $message }}
+                        @enderror
                     </div>
                 </div>
-                <div class="col-md-12">
-                    <div class="row form-group">
-                        <div class="col-sm-12 col-md-12 col-xl-12">
-                            <label for="photo" class="col-form-label fw-semibold">
-                                {{ localize_uc('photo') }}
-                            </label>
-                            <input type="file" name="photo" id="photo"
-                                class="form-control @error('photo') is-invalid @enderror"
-                                placeholder="{{ localize_uc('enter_photo') }}" value="{{ old('photo') }}"
-                                accept="image/*" />
-                            <div class="invalid-feedback error text-danger m-2">
-                                @error('photo')
-                                    {{ $message }}
-                                @enderror
-                            </div>
-                        </div>
+
+                <div class="form-group mb-3">
+                    <label for="reporter_modal_photo" class="form-label fw-semibold">
+                        {{ localize_uc('photo') }}
+                    </label>
+                    <input type="file"
+                           name="photo"
+                           id="reporter_modal_photo"
+                           class="form-control @error('photo') is-invalid @enderror"
+                           accept="image/*" />
+                    <div class="invalid-feedback error text-danger mt-1">
+                        @error('photo')
+                            {{ $message }}
+                        @enderror
                     </div>
                 </div>
             </div>
-            <div class="d-flex flex-row gap-3 py-3">
-                <button type="reset" class="btn btn-danger w-25" title="{{ localize('Reset') }}">
-                    <i class="fa fa-undo-alt"></i>
+
+            <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                <button type="reset" class="btn btn-outline-danger" title="{{ localize('Reset') }}">
+                    <i class="fas fa-undo-alt me-1" aria-hidden="true"></i>
+                    <span>{{ localize('Reset') }}</span>
                 </button>
-                <button type="submit" class="btn btn-success w-75"
-                    id="blogFormActionBtn">{{ localize('Create') }}</button>
+                <button type="submit" class="btn btn-success px-4" id="blogFormActionBtn">
+                    <i class="fas fa-plus me-1" aria-hidden="true"></i>
+                    <span>{{ localize('Create') }}</span>
+                </button>
             </div>
         </form>
     </x-common-modal>
-
 @endsection
 
 @push('js')

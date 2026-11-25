@@ -265,6 +265,7 @@ class NewsMst extends Model
 
             $read_hit = $newses->reader_hit + 1;
             DB::table('news_msts')->where('id', $newses->id)->update(['reader_hit' => $read_hit]);
+            \App\Support\NewsViewRecorder::record($newses->id);
 
             $imgurl = ($newses->image_base_url ? $newses->image_base_url : asset('storage') . '/');
 
