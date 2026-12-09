@@ -1,5 +1,23 @@
 <?php
 
+// Admin panel posts full news HTML (iframes, scripts, links, English words like
+// "select/from"). Those trip the content filters and auto-block the editor's IP,
+// which then shows the block message on every page. Admins are authenticated and
+// already protected by auth + CSRF, so content filters skip the panel entirely.
+$panelRoutes = ['admin', 'admin/*', '*/admin/*'];
+
+// Free-text public inputs (search boxes, tracking params) that commonly contain
+// words matching the SQLi word list and must never auto-block a reader.
+$freeTextInputs = ['q', 'search', 'keyword', 'query', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'fbclid', 'gclid'];
+
+// Auto-block: many Bangladeshi mobile users share one carrier IP (CGNAT), so a
+// low threshold blocks innocent readers. Require sustained attacks, block briefly.
+$autoBlock = [
+    'attempts' => (int) env('FIREWALL_AUTO_BLOCK_ATTEMPTS', 1000),
+    'frequency' => 1 * 60, // 5 minutes
+    'period' => (int) env('FIREWALL_AUTO_BLOCK_PERIOD', 1 * 60), // 1 minutes
+];
+
 return [
 
     'enabled' => env('FIREWALL_ENABLED', true),
@@ -145,7 +163,7 @@ return [
         ],
 
         'geo' => [
-            'enabled' => env('FIREWALL_MIDDLEWARE_GEO_ENABLED', env('FIREWALL_ENABLED', true)),
+            'enabled' => env('FIREWALL_MIDDLEWARE_GEO_ENABLED', false),
 
             'methods' => ['all'],
 
@@ -191,23 +209,19 @@ return [
 
             'routes' => [
                 'only' => [], // i.e. 'contact'
-                'except' => [], // i.e. 'admin/*'
+                'except' => $panelRoutes,
             ],
 
             'inputs' => [
                 'only' => [], // i.e. 'first_name'
-                'except' => [], // i.e. 'password'
+                'except' => $freeTextInputs,
             ],
 
             'patterns' => [
                 '#\.\/#is',
             ],
 
-            'auto_block' => [
-                'attempts' => 3,
-                'frequency' => 5 * 60, // 5 minutes
-                'period' => 30 * 60, // 30 minutes
-            ],
+            'auto_block' => $autoBlock,
         ],
 
         'login' => [
@@ -228,6 +242,7 @@ return [
             'routes' => [
                 'only' => [], // i.e. 'contact'
                 'except' => [
+                    ...$panelRoutes,
                     'admin/seo/script-manager-store',
                     '*/seo/script-manager*',
                 ],
@@ -255,11 +270,7 @@ return [
                 'zlib://',
             ],
 
-            'auto_block' => [
-                'attempts' => 3,
-                'frequency' => 5 * 60, // 5 minutes
-                'period' => 30 * 60, // 30 minutes
-            ],
+            'auto_block' => $autoBlock,
         ],
 
         'referrer' => [
@@ -269,16 +280,12 @@ return [
 
             'routes' => [
                 'only' => [], // i.e. 'contact'
-                'except' => [], // i.e. 'admin/*'
+                'except' => $panelRoutes,
             ],
 
             'blocked' => [],
 
-            'auto_block' => [
-                'attempts' => 3,
-                'frequency' => 5 * 60, // 5 minutes
-                'period' => 30 * 60, // 30 minutes
-            ],
+            'auto_block' => $autoBlock,
         ],
 
         'rfi' => [
@@ -289,6 +296,7 @@ return [
             'routes' => [
                 'only' => [], // i.e. 'contact'
                 'except' => [
+                    ...$panelRoutes,
                     'admin/ai-news/*',
                     'admin/seo/script-manager-store',
                     '*/seo/script-manager*',
@@ -319,11 +327,7 @@ return [
                 ),
             ],
 
-            'auto_block' => [
-                'attempts' => 3,
-                'frequency' => 5 * 60, // 5 minutes
-                'period' => 30 * 60, // 30 minutes
-            ],
+            'auto_block' => $autoBlock,
         ],
 
         'session' => [
@@ -333,7 +337,7 @@ return [
 
             'routes' => [
                 'only' => [], // i.e. 'contact'
-                'except' => [], // i.e. 'admin/*'
+                'except' => $panelRoutes,
             ],
 
             'inputs' => [
@@ -346,11 +350,7 @@ return [
                 '@[\|:]a:\d{1,}:{@i',
             ],
 
-            'auto_block' => [
-                'attempts' => 3,
-                'frequency' => 5 * 60, // 5 minutes
-                'period' => 30 * 60, // 30 minutes
-            ],
+            'auto_block' => $autoBlock,
         ],
 
         'sqli' => [
@@ -360,12 +360,12 @@ return [
 
             'routes' => [
                 'only' => [], // i.e. 'contact'
-                'except' => [], // i.e. 'admin/*'
+                'except' => $panelRoutes,
             ],
 
             'inputs' => [
                 'only' => [], // i.e. 'first_name'
-                'except' => [], // i.e. 'password'
+                'except' => $freeTextInputs,
             ],
 
             'patterns' => [
@@ -373,35 +373,27 @@ return [
                 '#[\d\W](union|union select|insert|from|where|concat|into|cast|truncate|select|delete|having)[\d\W]#is',
             ],
 
-            'auto_block' => [
-                'attempts' => 3,
-                'frequency' => 5 * 60, // 5 minutes
-                'period' => 30 * 60, // 30 minutes
-            ],
+            'auto_block' => $autoBlock,
         ],
 
         'swear' => [
-            'enabled' => env('FIREWALL_MIDDLEWARE_SWEAR_ENABLED', env('FIREWALL_ENABLED', true)),
+            'enabled' => env('FIREWALL_MIDDLEWARE_SWEAR_ENABLED', false),
 
             'methods' => ['post', 'put', 'patch'],
 
             'routes' => [
                 'only' => [], // i.e. 'contact'
-                'except' => [], // i.e. 'admin/*'
+                'except' => $panelRoutes,
             ],
 
             'inputs' => [
                 'only' => [], // i.e. 'first_name'
-                'except' => [], // i.e. 'password'
+                'except' => $freeTextInputs,
             ],
 
             'words' => [],
 
-            'auto_block' => [
-                'attempts' => 3,
-                'frequency' => 5 * 60, // 5 minutes
-                'period' => 30 * 60, // 30 minutes
-            ],
+            'auto_block' => $autoBlock,
         ],
 
         'url' => [
@@ -437,6 +429,7 @@ return [
             'routes' => [
                 'only' => [], // i.e. 'contact'
                 'except' => [
+                    ...$panelRoutes,
                     'admin/seo/script-manager-store',
                     '*/seo/script-manager*',
                 ],
@@ -463,11 +456,7 @@ return [
                 '#</*(applet|meta|xml|blink|link|style|script|embed|object|iframe|frame|frameset|ilayer|layer|bgsound|title|base|img)[^>]*>?#i'
             ],
 
-            'auto_block' => [
-                'attempts' => 3,
-                'frequency' => 5 * 60, // 5 minutes
-                'period' => 30 * 60, // 30 minutes
-            ],
+            'auto_block' => $autoBlock,
         ],
 
     ],
