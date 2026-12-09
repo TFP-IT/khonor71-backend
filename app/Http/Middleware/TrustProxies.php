@@ -12,7 +12,9 @@ class TrustProxies extends Middleware
      *
      * @var array<int, string>|string|null
      */
-    protected $proxies;
+    // nginx and Octane run on this host, so every request reaches Laravel from 127.0.0.1.
+    // Without trusting it, all visitors share one IP (one throttle and firewall bucket).
+    protected $proxies = ['127.0.0.1', '::1'];
 
     /**
      * The headers that should be used to detect proxies.
