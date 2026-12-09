@@ -39,14 +39,14 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\SetLanguage::class,
             \App\Http\Middleware\PageCacheMiddleware::class,
             'throttle:60,1',
-            'firewall.all',
+            // 'firewall.all',
         ],
 
         'api' => [
             // \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
             'throttle:api',
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
-            'firewall.all',
+            // 'firewall.all',
         ],
     ];
 
